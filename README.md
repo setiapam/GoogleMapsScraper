@@ -79,3 +79,38 @@ python script.py --kolom <COLUMN_NAME> --nilai <TARGET_VALUE> --mode exclude
 | `MAPPING_KOLOM` | Mapping API CSV fields to your Excel column names. |
 
 ---
+
+## Workbook 3175 (`3175 Data Tambahan Kategori F.xlsx`)
+
+`script_3175.py` is the tuned variant for the "Data" sheet layout (columns A-Z,
+merged cells, hidden rows, formulas in "Rekap"). It only processes rows whose
+`Status Keberadaan Usaha` (column W) is blank and keeps the workbook structure
+intact with `openpyxl`.
+
+```bash
+# Preview planned keywords without calling the API or modifying the file
+python script_3175.py --dry-run
+
+# Run scraping for all blank-W rows (resume-safe; filled rows are skipped)
+python script_3175.py --batch-size 16
+
+# Test only specific Excel rows
+python script_3175.py --rows 30,42,44
+```
+
+What it writes for each processed row:
+
+* Column W: `Ditemukan` / `Tidak Ditemukan`
+* Column X: `Ditambahkan` (if blank)
+* Column Z: `Tidak ditemukan di survei rutin dan pencarian google` for
+  `Tidak Ditemukan`; left blank for `Ditemukan`
+* Column Y is left untouched, and `Rekap` formulas are preserved.
+
+Keyword is built from `nama_usaha` + `alamat_usaha` + region
+(`desa_l`/`kec_l`/`kab_l`, ignoring `[000] 000` placeholders), with a
+name+region fallback for rows that do not match in the first pass. A match
+requires strong normalized name similarity (same legal form, no conflicting
+token, typo tolerance only above 92). If the backend is unavailable,
+unprocessed rows remain blank so the run can be repeated safely.
+
+---
